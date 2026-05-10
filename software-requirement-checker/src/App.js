@@ -65,8 +65,10 @@ const TierBadge = ({ score }) => {
   );
 };
 
+const API = 'https://hardware-api-gv85.onrender.com';
+
 function App() {
-  const [view, setView] = useState('home'); // 'home' | 'results' | 'admin'
+  const [view, setView] = useState('home');
   const [theme, setTheme] = useState(() => localStorage.getItem('corecheck-theme') || 'dark');
 
   useEffect(() => {
@@ -78,13 +80,14 @@ function App() {
     const next = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
     setTheme(next);
   };
+
   const [searchTerm, setSearchTerm] = useState('');
   const [game, setGame] = useState(null);
   const [loading, setLoading] = useState(false);
   const [specs, setSpecs] = useState({ cpu: "", gpu: "", ram: 0, os: "", freeStorage: null });
 
   useEffect(() => {
-    fetch('https://hardware-api-gv85.onrender.com/get-my-specs')
+    fetch(`${API}/get-my-specs`)
       .then(res => res.json())
       .then(data => setSpecs(data))
       .catch(err => console.error("Hardware detection offline."));
@@ -95,7 +98,7 @@ function App() {
     if (!searchTerm) return;
     setLoading(true);
     try {
-      const res = await fetch('https://hardware-api-gv85.onrender.com/search', {
+      const res = await fetch(`${API}/search`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ gameName: searchTerm, userSpecs: specs }),
@@ -120,12 +123,9 @@ function App() {
     return { label: 'UNKNOWN', color: '#888' };
   };
 
-  // Calculate compatibility score from results
   const calcCompatScore = (compat, freeStorage) => {
     if (!compat) return null;
     let score = 0;
-
-    // CPU — 25pts
     if (compat.cpu.status === 'PASS') {
       score += 25;
       if (compat.cpu.userScore && compat.cpu.minScore) {
@@ -135,7 +135,6 @@ function App() {
     } else if (compat.cpu.status === 'LIKELY_PASS') score += 22;
     else if (compat.cpu.status === 'UNKNOWN') score += 12;
 
-    // GPU — 25pts
     if (compat.gpu.status === 'PASS') {
       score += 25;
       if (compat.gpu.userScore && compat.gpu.minScore) {
@@ -145,15 +144,13 @@ function App() {
     } else if (compat.gpu.status === 'LIKELY_PASS') score += 22;
     else if (compat.gpu.status === 'UNKNOWN') score += 12;
 
-    // RAM — 25pts
     if (compat.ram.status === 'PASS') score += 25;
     else if (compat.ram.status === 'UNKNOWN') score += 12;
 
-    // Storage — 25pts
     if (compat.minStorage && freeStorage !== null) {
       if (freeStorage >= compat.minStorage) score += 25;
     } else {
-      score += 12; // unknown storage = neutral
+      score += 12;
     }
 
     return Math.min(100, score);
@@ -168,17 +165,9 @@ function App() {
     return { label: 'NOT COMPATIBLE', color: '#ff4b4b' };
   };
 
-  // --- ADMIN VIEW ---
-  if (view === 'admin') {
-    return <AdminDashboard onBack={() => setView('home')} />;
-  }
+  if (view === 'admin') return <AdminDashboard onBack={() => setView('home')} apiBase={API} />;
+  if (view === 'comparator') return <BuildComparator onBack={() => setView('home')} detectedSpecs={specs} apiBase={API} />;
 
-  // --- BUILD COMPARATOR VIEW ---
-  if (view === 'comparator') {
-    return <BuildComparator onBack={() => setView('home')} detectedSpecs={specs} />;
-  }
-
-  // --- RESULTS VIEW ---
   if (view === 'results' && game) {
     const coverUrl = typeof game.coverUrl === 'string' && game.coverUrl
       ? `https:${game.coverUrl.replace('t_thumb', 't_cover_big')}`
@@ -217,8 +206,6 @@ function App() {
         </nav>
 
         <div className="container">
-
-          {/* HEADER */}
           <header className="game-header">
             <img src={coverUrl} alt="Game Art" className="game-cover-img" />
             <div className="game-info-text">
@@ -230,7 +217,6 @@ function App() {
               </div>
               <h1>{game.name}</h1>
               <div className="status-banner">ANALYSIS COMPLETE: COMPATIBILITY OPTIMIZED</div>
-
               <div className="meta-row">
                 <div className="meta-pill">
                   <span className="meta-label">PRICE</span>
@@ -261,7 +247,6 @@ function App() {
                   </div>
                 )}
               </div>
-
               {game.genres?.length > 0 && (
                 <div className="tag-row">
                   {game.genres.map(g => <span key={g} className="tag">{g}</span>)}
@@ -271,7 +256,6 @@ function App() {
             </div>
           </header>
 
-          {/* --- FEATURE 1: COMPATIBILITY SCORE --- */}
           {finalScore !== null && (
             <div className="compat-score-section">
               <CompatGauge score={finalScore} label={scoreInfo.label} color={scoreInfo.color} />
@@ -291,11 +275,10 @@ function App() {
                   <span style={{ color: storageStatus.color }}>STORAGE: {storageStatus.label}</span>
                 </div>
               </div>
-            <TierBadge score={finalScore} />
+              <TierBadge score={finalScore} />
             </div>
           )}
 
-          {/* HARDWARE COMPATIBILITY GRID */}
           <div className="spec-grid">
             <div className={`spec-card ${compat?.cpu?.status === 'FAIL' ? 'card-fail' : compat?.cpu?.status === 'PASS' ? 'card-pass' : ''}`}>
               <span className="label">PROCESSOR</span>
@@ -346,7 +329,6 @@ function App() {
             </div>
           </div>
 
-          {/* UPGRADE RECOMMENDER */}
           {game.upgrades?.length > 0 && (
             <div className="upgrade-section">
               <div className="ach-header">
@@ -376,7 +358,6 @@ function App() {
             </div>
           )}
 
-          {/* OFFICIAL SPECS */}
           <div className="details-section">
             <div className="req-col">
               <h3>OFFICIAL MINIMUM SPECS</h3>
@@ -388,7 +369,6 @@ function App() {
             </div>
           </div>
 
-          {/* LATEST NEWS */}
           {game.news?.length > 0 && (
             <div className="news-section">
               <div className="ach-header">
@@ -406,7 +386,6 @@ function App() {
             </div>
           )}
 
-          {/* RAREST ACHIEVEMENTS */}
           <div className="community-section">
             <div className="ach-header">
               <h3>RAREST ACHIEVEMENTS</h3>
@@ -425,13 +404,11 @@ function App() {
               )}
             </div>
           </div>
-
         </div>
       </div>
     );
   }
 
-  // --- HOME VIEW ---
   return (
     <div className="home-page">
       <div className="home-content">

@@ -710,5 +710,21 @@
     "userRAM": 31,
     "compatScore": 87,
     "timestamp": 1778421501309
+  },
+  {
+    "softwareName": "Counter-Strike 2",
+    "userGPU": "AMD Radeon RX 7800 XT",
+    "userCPU": "AMD Ryzen 7 9700X 8-Core Processor",
+    "userRAM": 31,
+    "compatScore": 50,
+    "timestamp": 1778423121519
+  },
+  {
+    "softwareName": "Days Gone",
+    "userGPU": "AMD Radeon RX 7800 XT",
+    "userCPU": "AMD Ryzen 7 9700X 8-Core Processor",
+    "userRAM": 31,
+    "compatScore": 100,
+    "timestamp": 1778423131109
   }
 ]

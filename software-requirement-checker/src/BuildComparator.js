@@ -4,7 +4,8 @@ import { generateBuildReport } from './PDFReport';
 const RAM_OPTIONS = [2, 4, 8, 16, 32, 64, 128];
 const STORAGE_OPTIONS = [64, 128, 256, 512, 1024, 2048];
 
-const BuildComparator = ({ onBack, detectedSpecs }) => {
+const BuildComparator = ({ onBack, detectedSpecs, apiBase }) => {
+  const API = apiBase || 'https://hardware-api-gv85.onrender.com';
   const [gpuList, setGpuList] = useState([]);
   const [cpuList, setCpuList] = useState([]);
   const [softwareName, setSoftwareName] = useState('');
@@ -16,14 +17,14 @@ const BuildComparator = ({ onBack, detectedSpecs }) => {
   const [buildB, setBuildB] = useState({ ...emptyBuild });
 
   useEffect(() => {
-    fetch('https://hardware-api-gv85.onrender.com/hardware-list')
+    fetch(`${API}/hardware-list`)
       .then(r => r.json())
       .then(data => {
         setGpuList(data.gpus || []);
         setCpuList(data.cpus || []);
       })
       .catch(() => {});
-  }, []);
+  }, [API]);
 
   const applyMySpecs = (setter) => {
     if (!detectedSpecs) return;
@@ -39,7 +40,7 @@ const BuildComparator = ({ onBack, detectedSpecs }) => {
     setLoading(true);
     setResult(null);
     try {
-      const res = await fetch('https://hardware-api-gv85.onrender.com/compare-builds', {
+      const res = await fetch(`${API}/compare-builds`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ buildA, buildB, softwareName: softwareName.trim() })
@@ -84,7 +85,7 @@ const BuildComparator = ({ onBack, detectedSpecs }) => {
   };
 
   const BuildForm = ({ build, setBuild, label, accent }) => (
-    <div className="cmp-build-card" style={{ '--accent': accent }}>
+    <div className="cmp-build-card">
       <div className="cmp-build-header">
         <span className="cmp-build-label" style={{ color: accent }}>{label}</span>
         <button className="cmp-use-my-btn" onClick={() => applyMySpecs(setBuild)}>
@@ -133,7 +134,6 @@ const BuildComparator = ({ onBack, detectedSpecs }) => {
         </div>
       </div>
 
-      {/* Summary of selected */}
       {(build.cpu || build.gpu) && (
         <div className="cmp-build-summary">
           {build.cpu && <div className="cmp-summary-item">⚙️ {build.cpu}</div>}
@@ -161,20 +161,17 @@ const BuildComparator = ({ onBack, detectedSpecs }) => {
       </nav>
 
       <div className="container" style={{ marginTop: 40 }}>
-
         <div className="cmp-page-intro">
           <h2 className="cmp-page-title">BUILD COMPARATOR</h2>
           <p className="cmp-page-desc">Select components for two PC builds and compare their performance side by side. Optionally test both against a specific software title.</p>
         </div>
 
-        {/* BUILD FORMS */}
         <div className="cmp-builds-row">
           <BuildForm build={buildA} setBuild={setBuildA} label="BUILD A" accent="#00f2ff" />
           <div className="cmp-vs-divider">VS</div>
           <BuildForm build={buildB} setBuild={setBuildB} label="BUILD B" accent="#ff8c00" />
         </div>
 
-        {/* SOFTWARE TEST INPUT */}
         <div className="cmp-software-section">
           <label className="cmp-field-label">TEST AGAINST SOFTWARE (OPTIONAL)</label>
           <div className="cmp-software-row">
@@ -192,21 +189,14 @@ const BuildComparator = ({ onBack, detectedSpecs }) => {
           </div>
         </div>
 
-        {/* RESULTS */}
         {result && (
           <div className="cmp-results">
-
-            {/* DOWNLOAD BUTTON */}
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
-              <button
-                className="pdf-btn"
-                onClick={() => generateBuildReport(buildA, buildB, result, softwareName)}
-              >
+              <button className="pdf-btn" onClick={() => generateBuildReport(buildA, buildB, result, softwareName)}>
                 📄 DOWNLOAD REPORT
               </button>
             </div>
 
-            {/* WINNER BANNER */}
             <div className="cmp-winner-banner" style={{ borderColor: getVerdictColor(result.winner) }}>
               <span className="cmp-winner-icon">{result.winner ? '🏆' : '🤝'}</span>
               <div>
@@ -217,7 +207,6 @@ const BuildComparator = ({ onBack, detectedSpecs }) => {
               </div>
             </div>
 
-            {/* COMPONENT BREAKDOWN */}
             <div className="cmp-scores-grid">
               {[
                 { label: 'PROCESSOR', scoreA: result.cpuScoreA, scoreB: result.cpuScoreB, key: 'PROCESSOR' },
@@ -229,11 +218,7 @@ const BuildComparator = ({ onBack, detectedSpecs }) => {
                 return (
                   <div key={key} className="cmp-score-card">
                     <div className="cmp-score-title">{label}</div>
-                    <ScoreBar
-                      scoreA={scoreA}
-                      scoreB={scoreB}
-                      maxScore={Math.max(scoreA || 1, scoreB || 1) * 1.15}
-                    />
+                    <ScoreBar scoreA={scoreA} scoreB={scoreB} maxScore={Math.max(scoreA || 1, scoreB || 1) * 1.15} />
                     <div className="cmp-score-labels">
                       <span style={{ color: '#00f2ff' }}>{scoreA?.toLocaleString() || '—'}{unit ? ' ' + unit : ' pts'}</span>
                       <span style={{ color: '#ff8c00' }}>{scoreB?.toLocaleString() || '—'}{unit ? ' ' + unit : ' pts'}</span>
@@ -249,7 +234,6 @@ const BuildComparator = ({ onBack, detectedSpecs }) => {
               })}
             </div>
 
-            {/* GAME/SOFTWARE RESULTS */}
             {result.gameResults && (
               <div className="cmp-game-results">
                 <h3 className="cmp-section-title">
@@ -262,9 +246,7 @@ const BuildComparator = ({ onBack, detectedSpecs }) => {
                     const scoreColor = bd.overall === 'PASS' ? '#00ff88' : bd.overall === 'FAIL' ? '#ff4b4b' : '#f5c518';
                     return (
                       <div key={key} className={`cmp-game-card ${bd.overall === 'PASS' ? 'cmp-game-pass' : bd.overall === 'FAIL' ? 'cmp-game-fail' : 'cmp-game-border'}`}>
-                        <div className="cmp-game-build-label" style={{ color: accent }}>
-                          {i === 0 ? 'BUILD A' : 'BUILD B'}
-                        </div>
+                        <div className="cmp-game-build-label" style={{ color: accent }}>{i === 0 ? 'BUILD A' : 'BUILD B'}</div>
                         <div className="cmp-game-score-num" style={{ color: scoreColor }}>{bd.score}</div>
                         <div className="cmp-game-score-label" style={{ color: scoreColor }}>{bd.overall}</div>
                         <div className="cmp-game-breakdown">
@@ -278,10 +260,8 @@ const BuildComparator = ({ onBack, detectedSpecs }) => {
                 </div>
               </div>
             )}
-
           </div>
         )}
-
       </div>
     </div>
   );
