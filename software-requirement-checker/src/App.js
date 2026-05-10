@@ -84,7 +84,7 @@ function App() {
   const [specs, setSpecs] = useState({ cpu: "", gpu: "", ram: 0, os: "", freeStorage: null });
 
   useEffect(() => {
-    fetch('http://localhost:5000/get-my-specs')
+    fetch('https://hardware-api-gv85.onrender.com/get-my-specs')
       .then(res => res.json())
       .then(data => setSpecs(data))
       .catch(err => console.error("Hardware detection offline."));
@@ -95,7 +95,7 @@ function App() {
     if (!searchTerm) return;
     setLoading(true);
     try {
-      const res = await fetch('http://localhost:5000/search', {
+      const res = await fetch('https://hardware-api-gv85.onrender.com/search', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ gameName: searchTerm, userSpecs: specs }),

@@ -16,7 +16,7 @@ const BuildComparator = ({ onBack, detectedSpecs }) => {
   const [buildB, setBuildB] = useState({ ...emptyBuild });
 
   useEffect(() => {
-    fetch('http://localhost:5000/hardware-list')
+    fetch('https://hardware-api-gv85.onrender.com/hardware-list')
       .then(r => r.json())
       .then(data => {
         setGpuList(data.gpus || []);
@@ -39,7 +39,7 @@ const BuildComparator = ({ onBack, detectedSpecs }) => {
     setLoading(true);
     setResult(null);
     try {
-      const res = await fetch('http://localhost:5000/compare-builds', {
+      const res = await fetch('https://hardware-api-gv85.onrender.com/compare-builds', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ buildA, buildB, softwareName: softwareName.trim() })

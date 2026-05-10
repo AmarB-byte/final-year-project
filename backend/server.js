@@ -602,17 +602,6 @@ app.post('/search', async (req, res) => {
     }
 });
 
-// --- HARDWARE LIST ROUTE (for Build Comparator dropdowns) ---
-app.get('/hardware-list', (req, res) => {
-    const gpus = hardwareScores.gpus
-        .map(g => ({ name: g.name, score: g.score }))
-        .sort((a, b) => b.score - a.score);
-    const cpus = hardwareScores.cpus
-        .map(c => ({ name: c.name, score: c.score }))
-        .sort((a, b) => b.score - a.score);
-    res.json({ gpus, cpus });
-});
-
 // --- BUILD COMPARATOR ROUTE ---
 app.post('/compare-builds', async (req, res) => {
     const { buildA, buildB, softwareName } = req.body;

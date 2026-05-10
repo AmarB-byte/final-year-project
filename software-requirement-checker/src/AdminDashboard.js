@@ -17,7 +17,7 @@ const AdminDashboard = ({ onBack }) => {
 
   const handleLogin = async (e) => {
     e.preventDefault();
-    const res = await fetch('http://localhost:5000/admin/login', {
+    const res = await fetch('https://hardware-api-gv85.onrender.com/admin/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ password: passwordInput })
@@ -30,7 +30,7 @@ const AdminDashboard = ({ onBack }) => {
   const fetchStats = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`http://localhost:5000/admin/stats?password=${ADMIN_PASSWORD}`);
+      const res = await fetch(`https://hardware-api-gv85.onrender.com/admin/stats?password=${ADMIN_PASSWORD}`);
       const data = await res.json();
       setStats(data);
     } catch (e) {

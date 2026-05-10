@@ -638,5 +638,77 @@
     "userRAM": 31,
     "compatScore": 50,
     "timestamp": 1778390561479
+  },
+  {
+    "softwareName": "Counter-Strike 2",
+    "userGPU": "AMD Radeon RX 7800 XT",
+    "userCPU": "AMD Ryzen 7 9700X 8-Core Processor",
+    "userRAM": 31,
+    "compatScore": 50,
+    "timestamp": 1778420301667
+  },
+  {
+    "softwareName": "Days Gone",
+    "userGPU": "AMD Radeon RX 7800 XT",
+    "userCPU": "AMD Ryzen 7 9700X 8-Core Processor",
+    "userRAM": 31,
+    "compatScore": 100,
+    "timestamp": 1778420317342
+  },
+  {
+    "softwareName": "Cotton 100%",
+    "userGPU": "Unknown",
+    "userCPU": "Unknown",
+    "userRAM": 0,
+    "compatScore": 36,
+    "timestamp": 1778421062225
+  },
+  {
+    "softwareName": "PUBG: Battlegrounds",
+    "userGPU": "AMD Radeon RX 7800 XT",
+    "userCPU": "AMD Ryzen 7 9700X 8-Core Processor",
+    "userRAM": 31,
+    "compatScore": 100,
+    "timestamp": 1778421077074
+  },
+  {
+    "softwareName": "Days Gone",
+    "userGPU": "AMD Radeon RX 7800 XT",
+    "userCPU": "AMD Ryzen 7 9700X 8-Core Processor",
+    "userRAM": 31,
+    "compatScore": 100,
+    "timestamp": 1778421085996
+  },
+  {
+    "softwareName": "easy",
+    "userGPU": "AMD Radeon RX 7800 XT",
+    "userCPU": "AMD Ryzen 7 9700X 8-Core Processor",
+    "userRAM": 31,
+    "compatScore": 49,
+    "timestamp": 1778421219545
+  },
+  {
+    "softwareName": "PUBG: Battlegrounds",
+    "userGPU": "AMD Radeon RX 7800 XT",
+    "userCPU": "AMD Ryzen 7 9700X 8-Core Processor",
+    "userRAM": 31,
+    "compatScore": 100,
+    "timestamp": 1778421230355
+  },
+  {
+    "softwareName": "Days Gone",
+    "userGPU": "AMD Radeon RX 7800 XT",
+    "userCPU": "AMD Ryzen 7 9700X 8-Core Processor",
+    "userRAM": 31,
+    "compatScore": 100,
+    "timestamp": 1778421251237
+  },
+  {
+    "softwareName": "Apex Legends",
+    "userGPU": "AMD Radeon RX 7800 XT",
+    "userCPU": "AMD Ryzen 7 9700X 8-Core Processor",
+    "userRAM": 31,
+    "compatScore": 87,
+    "timestamp": 1778421501309
   }
 ]
