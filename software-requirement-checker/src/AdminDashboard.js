@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 
 const ADMIN_PASSWORD = 'corecheck2024';
 
@@ -28,7 +28,7 @@ const AdminDashboard = ({ onBack, apiBase }) => {
     else setError('Invalid password');
   };
 
-  const fetchStats = async () => {
+  const fetchStats = useCallback(async () => {
     setLoading(true);
     try {
       const res = await fetch(`${API}/admin/stats?password=${ADMIN_PASSWORD}`);
@@ -38,11 +38,11 @@ const AdminDashboard = ({ onBack, apiBase }) => {
       console.error('Failed to fetch stats');
     }
     setLoading(false);
-  };
+  }, [API]);
 
   useEffect(() => {
     if (authed) fetchStats();
-  }, [authed]);
+  }, [authed, fetchStats]);
 
   useEffect(() => {
     if (!stats) return;
